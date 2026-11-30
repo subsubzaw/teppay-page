@@ -1067,6 +1067,154 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(0, 190, 183, 0.15);
     }
+    .chain-ac-wrap {
+      position: relative;
+    }
+    .chain-ac-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .chain-ac-input {
+      padding-right: 36px;
+    }
+    .chain-ac-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .chain-ac-clear:hover {
+      background: #e2e8f0;
+      color: var(--text-dark);
+    }
+    .chain-ac-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      max-height: 230px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: none;
+    }
+    .chain-ac-dropdown.open {
+      display: block;
+    }
+    .chain-ac-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.1s;
+    }
+    .chain-ac-item:last-child {
+      border-bottom: none;
+    }
+    .chain-ac-item:hover,
+    .chain-ac-item.active {
+      background: var(--primary-light);
+    }
+    .chain-ac-logo {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 1px;
+      box-sizing: border-box;
+    }
+    .chain-ac-icon-fallback {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: #f1f5f9;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .chain-ac-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .chain-ac-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chain-ac-mark {
+      background: #fef08a;
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+    .chain-ac-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chain-ac-custom {
+      background: #f8fafc;
+    }
+    .chain-ac-custom .chain-ac-icon-fallback {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .chain-ac-footer {
+      padding: 7px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: #f8fafc;
+      text-align: center;
+      border-top: 1px solid #f1f5f9;
+    }
+    .chain-ac-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+    .chain-ac-hint.matched {
+      color: #0f766e;
+      font-weight: 700;
+    }
+    .chain-ac-hint.custom {
+      color: #b45309;
+      font-weight: 700;
+    }
     .loc-action-row {
       display: flex;
       gap: 8px;
@@ -1439,15 +1587,27 @@
           <div id="form-feedback" class="form-status" style="display:none;"></div>
 
           <div class="form-group">
-            <label class="form-label" for="req-chain-select">対象チェーン名 <span class="req-badge">必須</span></label>
-            <select id="req-chain-select" class="form-select" required onchange="handleReqChainChange(this)">
-              <option value="">-- 対象チェーンを選択してください --</option>
-            </select>
-          </div>
-
-          <div class="form-group" id="req-custom-chain-group" style="display:none;">
-            <label class="form-label" for="req-custom-chain">新規チェーン名</label>
-            <input type="text" id="req-custom-chain" class="form-input" placeholder="例: ○○珈琲, △△マート">
+            <label class="form-label" for="req-chain-input">対象チェーン名 <span class="req-badge">必須</span></label>
+            <div class="chain-ac-wrap" id="req-chain-ac-wrap">
+              <div class="chain-ac-input-box">
+                <input
+                  type="text"
+                  id="req-chain-input"
+                  class="form-input chain-ac-input"
+                  placeholder="例: セブン、ファミマ、サンドラッグ..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="req-chain-suggestions"
+                  required
+                >
+                <button type="button" id="req-chain-clear-btn" class="chain-ac-clear" aria-label="入力をクリア" style="display:none;">&times;</button>
+              </div>
+              <div id="req-chain-suggestions" class="chain-ac-dropdown" role="listbox" aria-label="チェーン候補"></div>
+            </div>
+            <div id="req-chain-hint" class="chain-ac-hint">チェーン名を入力すると、対応チェーンの候補が自動で表示されます（未掲載チェーンの手入力も可）。</div>
           </div>
 
           <div class="form-group">
@@ -2719,50 +2879,437 @@
       STORE_REQUEST_ENDPOINT = window.TEPPAY_REQUEST_ENDPOINT;
     }
 
-    function initStoreRequestChainOptions() {
-      const select = document.getElementById("req-chain-select");
-      if (!select || select.options.length > 1) return;
-      
-      const sorted = [...CHAINS_DATA].sort((a, b) => a.name.localeCompare(b.name, "ja"));
-      sorted.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.name;
-        opt.textContent = `${c.name} (${c.category})`;
-        select.appendChild(opt);
-      });
-      const otherOpt = document.createElement("option");
-      otherOpt.value = "__OTHER__";
-      otherOpt.textContent = "その他（新規チェーンの申請）";
-      select.appendChild(otherOpt);
+    const REQ_CHAIN_EXTRA_ALIASES = {
+      "セブン‐イレブン": ["セブンイレブン", "セブン", "711", "7-11", "7-eleven"],
+      "ファミリーマート": ["ファミマ", "familymart", "famima"],
+      "ローソン": ["lawson"],
+      "ローソンストア100": ["ローソン100", "100円ローソン"],
+      "ミニストップ": ["ministop"],
+      "デイリーヤマザキ": ["デイリー", "daily yamazaki"],
+      "NewDays": ["ニューデイズ", "newdays", "にゅーでいず"],
+      "CoCo壱番屋": ["ココイチ", "ここいち", "cocoichi", "カレーハウスcoco壱番屋"],
+      "ケンタッキーフライドチキン": ["ケンタッキー", "ケンタ", "kfc"],
+      "ウエルシア": ["ウェルシア", "welcia"],
+      "サンドラッグ": ["sundrug"],
+      "スギ薬局": ["スギドラッグ", "sugi"],
+      "TSUTAYA": ["ツタヤ", "つたや", "tsutaya"],
+      "ヤマダデンキ": ["ヤマダ電機", "ヤマダ", "yamada"],
+      "ビックカメラ": ["ビック", "biccamera", "bic camera"],
+      "ケーズデンキ": ["ケーズ電機", "ケーズ", "ksdenki"],
+      "エディオン": ["edion"],
+      "ノジマ": ["nojima"],
+      "ユニクロ": ["uniqlo"],
+      "コメダ珈琲店": ["コメダ", "コメダコーヒー", "komeda"],
+      "ジャンカラ": ["ジャンボカラオケ広場"],
+      "カラオケまねきねこ": ["まねきねこ"],
+      "成城石井": ["seijo ishii"]
+    };
+
+    function normalizeChainText(str) {
+      return String(str || "")
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60))
+        .replace(/[‐‑‒–—―－\-]/g, "-")
+        .trim();
     }
 
-    function handleReqChainChange(select) {
-      const customGroup = document.getElementById("req-custom-chain-group");
-      if (customGroup) {
-        customGroup.style.display = (select.value === "__OTHER__") ? "block" : "none";
+    function compactChainText(str) {
+      return normalizeChainText(str).replace(/[\s\-・.．/／'’&＆]/g, "");
+    }
+
+    let reqChainIndex = null;
+    let reqChainAcInitialized = false;
+    let reqChainAcItems = [];
+    let reqChainAcActiveIndex = -1;
+
+    function getReqChainIndex() {
+      if (reqChainIndex) return reqChainIndex;
+      reqChainIndex = [...CHAINS_DATA]
+        .sort((a, b) => a.name.localeCompare(b.name, "ja"))
+        .map(c => {
+          const extra = REQ_CHAIN_EXTRA_ALIASES[c.name] || [];
+          const kws = [...(c.match_keywords || []), ...extra];
+          return {
+            chain: c,
+            nameNorm: normalizeChainText(c.name),
+            nameCompact: compactChainText(c.name),
+            kwNorms: kws.map(normalizeChainText).filter(Boolean),
+            kwCompacts: kws.map(compactChainText).filter(Boolean),
+            catNorm: normalizeChainText(c.category || ""),
+            tagNorms: (c.tags || []).map(normalizeChainText).filter(Boolean)
+          };
+        });
+      return reqChainIndex;
+    }
+
+    function resolveExactChain(rawQuery) {
+      const q = normalizeChainText(rawQuery);
+      const cq = compactChainText(rawQuery);
+      if (!q) return null;
+      const index = getReqChainIndex();
+      const byName = index.find(entry => entry.nameNorm === q || (cq && entry.nameCompact === cq));
+      if (byName) return byName.chain;
+      const byKw = index.filter(entry =>
+        entry.kwNorms.includes(q) || (cq && entry.kwCompacts.includes(cq))
+      );
+      return byKw.length === 1 ? byKw[0].chain : null;
+    }
+
+    function searchChainCandidates(rawQuery) {
+      const q = normalizeChainText(rawQuery);
+      const cq = compactChainText(rawQuery);
+      if (!q) return [];
+      const index = getReqChainIndex();
+      const scored = [];
+      for (let i = 0; i < index.length; i++) {
+        const entry = index[i];
+        let score = -1;
+        if (entry.nameNorm === q || (cq && entry.nameCompact === cq)) {
+          score = 0;
+        } else if (entry.nameNorm.startsWith(q) || (cq && entry.nameCompact.startsWith(cq))) {
+          score = 1;
+        } else if (
+          entry.kwNorms.some(k => k === q || k.startsWith(q)) ||
+          (cq && entry.kwCompacts.some(k => k === cq || k.startsWith(cq)))
+        ) {
+          score = 2;
+        } else if (entry.nameNorm.includes(q) || (cq && entry.nameCompact.includes(cq))) {
+          score = 3;
+        } else if (
+          entry.kwNorms.some(k => k.includes(q)) ||
+          (cq && entry.kwCompacts.some(k => k.includes(cq)))
+        ) {
+          score = 4;
+        } else if (
+          entry.catNorm.includes(q) ||
+          entry.tagNorms.some(t => t.includes(q))
+        ) {
+          score = 5;
+        }
+        if (score >= 0) {
+          scored.push({ chain: entry.chain, score });
+        }
+      }
+      scored.sort((a, b) => a.score - b.score || a.chain.name.localeCompare(b.chain.name, "ja"));
+      return scored.map(s => s.chain);
+    }
+
+    function buildHighlightedNameNode(name, rawQuery) {
+      const frag = document.createDocumentFragment();
+      const q = normalizeChainText(rawQuery);
+      if (!q) {
+        frag.appendChild(document.createTextNode(name));
+        return frag;
+      }
+      // Build normalized string with character index mapping back to original name
+      const origChars = Array.from(name);
+      let normStr = "";
+      const indexMap = [];
+      origChars.forEach((ch, idx) => {
+        const normCh = normalizeChainText(ch);
+        for (let k = 0; k < normCh.length; k++) {
+          normStr += normCh[k];
+          indexMap.push(idx);
+        }
+      });
+      const matchPos = normStr.indexOf(q);
+      if (matchPos === -1) {
+        frag.appendChild(document.createTextNode(name));
+        return frag;
+      }
+      const startOrig = indexMap[matchPos];
+      const endOrig = indexMap[matchPos + q.length - 1] + 1;
+      if (startOrig > 0) {
+        frag.appendChild(document.createTextNode(origChars.slice(0, startOrig).join("")));
+      }
+      const mark = document.createElement("mark");
+      mark.className = "chain-ac-mark";
+      mark.textContent = origChars.slice(startOrig, endOrig).join("");
+      frag.appendChild(mark);
+      if (endOrig < origChars.length) {
+        frag.appendChild(document.createTextNode(origChars.slice(endOrig).join("")));
+      }
+      return frag;
+    }
+
+    function updateReqChainHintAndClear() {
+      const input = document.getElementById("req-chain-input");
+      const clearBtn = document.getElementById("req-chain-clear-btn");
+      const hint = document.getElementById("req-chain-hint");
+      if (!input) return;
+      const val = input.value.trim();
+      if (clearBtn) {
+        clearBtn.style.display = input.value.length > 0 ? "flex" : "none";
+      }
+      if (!hint) return;
+      if (!val) {
+        hint.className = "chain-ac-hint";
+        hint.textContent = "チェーン名を入力すると、対応チェーンの候補が自動で表示されます（未掲載チェーンの手入力も可）。";
+        return;
+      }
+      const matched = resolveExactChain(val);
+      if (matched) {
+        hint.className = "chain-ac-hint matched";
+        hint.textContent = matched.name === val
+          ? `✓ teppay対応チェーン（${matched.category}）`
+          : `✓ teppay対応チェーン「${matched.name}」（${matched.category}）として送信されます`;
+      } else {
+        hint.className = "chain-ac-hint custom";
+        hint.textContent = "ℹ 候補に一致しない場合は、このまま新規チェーンとしてリクエストできます。";
       }
     }
 
+    function closeReqChainDropdown() {
+      const dropdown = document.getElementById("req-chain-suggestions");
+      const input = document.getElementById("req-chain-input");
+      if (dropdown) {
+        dropdown.classList.remove("open");
+      }
+      if (input) {
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+      }
+      reqChainAcActiveIndex = -1;
+    }
+
+    function selectReqChainValue(value) {
+      const input = document.getElementById("req-chain-input");
+      if (!input) return;
+      input.value = value;
+      updateReqChainHintAndClear();
+      closeReqChainDropdown();
+    }
+
+    function setReqChainActiveIndex(nextIndex) {
+      const dropdown = document.getElementById("req-chain-suggestions");
+      const input = document.getElementById("req-chain-input");
+      if (!dropdown || reqChainAcItems.length === 0) {
+        reqChainAcActiveIndex = -1;
+        return;
+      }
+      const total = reqChainAcItems.length;
+      reqChainAcActiveIndex = ((nextIndex % total) + total) % total;
+      const optionEls = dropdown.querySelectorAll(".chain-ac-item");
+      optionEls.forEach((el, idx) => {
+        const isActive = idx === reqChainAcActiveIndex;
+        el.classList.toggle("active", isActive);
+        el.setAttribute("aria-selected", isActive ? "true" : "false");
+        if (isActive) {
+          el.scrollIntoView({ block: "nearest" });
+          if (input && el.id) {
+            input.setAttribute("aria-activedescendant", el.id);
+          }
+        }
+      });
+    }
+
+    function renderReqChainDropdown(rawQuery) {
+      const dropdown = document.getElementById("req-chain-suggestions");
+      const input = document.getElementById("req-chain-input");
+      if (!dropdown || !input) return;
+
+      const trimmed = String(rawQuery || "").trim();
+      if (!trimmed) {
+        dropdown.innerHTML = "";
+        reqChainAcItems = [];
+        closeReqChainDropdown();
+        return;
+      }
+
+      const allMatches = searchChainCandidates(trimmed);
+      const maxVisible = 30;
+      const visibleMatches = allMatches.slice(0, maxVisible);
+      const exactMatched = resolveExactChain(trimmed);
+
+      dropdown.innerHTML = "";
+      reqChainAcItems = [];
+      reqChainAcActiveIndex = -1;
+
+      const frag = document.createDocumentFragment();
+
+      visibleMatches.forEach((chain, idx) => {
+        const itemEl = document.createElement("div");
+        itemEl.className = "chain-ac-item";
+        itemEl.id = `req-chain-opt-${idx}`;
+        itemEl.setAttribute("role", "option");
+        itemEl.setAttribute("aria-selected", "false");
+
+        const logoUrl = getStoreLogoUrl(chain.name);
+        if (logoUrl) {
+          const img = document.createElement("img");
+          img.className = "chain-ac-logo";
+          img.src = logoUrl;
+          img.alt = "";
+          img.loading = "lazy";
+          itemEl.appendChild(img);
+        } else {
+          const fallback = document.createElement("div");
+          fallback.className = "chain-ac-icon-fallback";
+          fallback.textContent = Array.from(chain.name)[0] || "店";
+          itemEl.appendChild(fallback);
+        }
+
+        const info = document.createElement("div");
+        info.className = "chain-ac-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "chain-ac-name";
+        nameEl.appendChild(buildHighlightedNameNode(chain.name, trimmed));
+
+        const catEl = document.createElement("div");
+        catEl.className = "chain-ac-cat";
+        catEl.textContent = chain.category || "";
+
+        info.appendChild(nameEl);
+        info.appendChild(catEl);
+        itemEl.appendChild(info);
+
+        itemEl.addEventListener("click", () => {
+          selectReqChainValue(chain.name);
+        });
+
+        frag.appendChild(itemEl);
+        reqChainAcItems.push({ value: chain.name, isCustom: false });
+      });
+
+      if (!exactMatched) {
+        const customIdx = reqChainAcItems.length;
+        const customEl = document.createElement("div");
+        customEl.className = "chain-ac-item chain-ac-custom";
+        customEl.id = `req-chain-opt-${customIdx}`;
+        customEl.setAttribute("role", "option");
+        customEl.setAttribute("aria-selected", "false");
+
+        const plusIcon = document.createElement("div");
+        plusIcon.className = "chain-ac-icon-fallback";
+        plusIcon.textContent = "＋";
+
+        const info = document.createElement("div");
+        info.className = "chain-ac-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "chain-ac-name";
+        nameEl.textContent = `「${trimmed}」をそのまま入力`;
+
+        const catEl = document.createElement("div");
+        catEl.className = "chain-ac-cat";
+        catEl.textContent = visibleMatches.length === 0
+          ? "候補なし・新規チェーンとして申請"
+          : "リストにない新規チェーンとして申請";
+
+        info.appendChild(nameEl);
+        info.appendChild(catEl);
+        customEl.appendChild(plusIcon);
+        customEl.appendChild(info);
+
+        customEl.addEventListener("click", () => {
+          selectReqChainValue(trimmed);
+        });
+
+        frag.appendChild(customEl);
+        reqChainAcItems.push({ value: trimmed, isCustom: true });
+      }
+
+      if (allMatches.length > maxVisible) {
+        const footer = document.createElement("div");
+        footer.className = "chain-ac-footer";
+        footer.textContent = `他 ${allMatches.length - maxVisible} 件の候補（文字を追加して絞り込み）`;
+        frag.appendChild(footer);
+      }
+
+      dropdown.appendChild(frag);
+      dropdown.classList.add("open");
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    function initStoreRequestChainAutocomplete() {
+      if (reqChainAcInitialized) return;
+      const input = document.getElementById("req-chain-input");
+      const clearBtn = document.getElementById("req-chain-clear-btn");
+      const wrap = document.getElementById("req-chain-ac-wrap");
+      if (!input || !wrap) return;
+      reqChainAcInitialized = true;
+      getReqChainIndex();
+
+      input.addEventListener("input", () => {
+        updateReqChainHintAndClear();
+        renderReqChainDropdown(input.value);
+      });
+
+      input.addEventListener("focus", () => {
+        if (input.value.trim()) {
+          renderReqChainDropdown(input.value);
+        }
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        const dropdown = document.getElementById("req-chain-suggestions");
+        const isOpen = dropdown && dropdown.classList.contains("open");
+
+        if (e.key === "ArrowDown") {
+          if (!isOpen && input.value.trim()) {
+            renderReqChainDropdown(input.value);
+          }
+          if (reqChainAcItems.length > 0) {
+            e.preventDefault();
+            setReqChainActiveIndex(reqChainAcActiveIndex + 1);
+          }
+        } else if (e.key === "ArrowUp") {
+          if (isOpen && reqChainAcItems.length > 0) {
+            e.preventDefault();
+            setReqChainActiveIndex(reqChainAcActiveIndex <= 0 ? reqChainAcItems.length - 1 : reqChainAcActiveIndex - 1);
+          }
+        } else if (e.key === "Enter") {
+          if (isOpen) {
+            e.preventDefault();
+            if (reqChainAcActiveIndex >= 0 && reqChainAcItems[reqChainAcActiveIndex]) {
+              selectReqChainValue(reqChainAcItems[reqChainAcActiveIndex].value);
+            } else {
+              closeReqChainDropdown();
+            }
+          }
+        } else if (e.key === "Escape") {
+          if (isOpen) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeReqChainDropdown();
+          }
+        }
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          input.value = "";
+          updateReqChainHintAndClear();
+          closeReqChainDropdown();
+          input.focus();
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          closeReqChainDropdown();
+        }
+      });
+    }
+
     function openStoreRequestModal(prefName, chainName) {
-      initStoreRequestChainOptions();
+      initStoreRequestChainAutocomplete();
       const modal = document.getElementById("store-request-modal");
       if (!modal) return;
       modal.classList.add("open");
       modal.setAttribute("aria-hidden", "false");
-      
-      if (chainName) {
-        const select = document.getElementById("req-chain-select");
-        if (select) {
-          const match = Array.from(select.options).find(o => o.value === chainName);
-          if (match) {
-            select.value = chainName;
-          } else {
-            select.value = "__OTHER__";
-            handleReqChainChange(select);
-            const customInput = document.getElementById("req-custom-chain");
-            if (customInput) customInput.value = chainName;
-          }
+
+      const chainInput = document.getElementById("req-chain-input");
+      if (chainInput) {
+        if (chainName) {
+          const matched = resolveExactChain(chainName);
+          chainInput.value = matched ? matched.name : chainName;
         }
+        updateReqChainHintAndClear();
+        closeReqChainDropdown();
       }
 
       // Default coords to map center or current GPS if available and nothing set yet
@@ -2773,6 +3320,7 @@
     }
 
     function closeStoreRequestModal() {
+      closeReqChainDropdown();
       const modal = document.getElementById("store-request-modal");
       if (!modal) return;
       modal.classList.remove("open");
@@ -2828,20 +3376,15 @@
 
     async function handleStoreRequestSubmit(e) {
       e.preventDefault();
+      closeReqChainDropdown();
       const submitBtn = document.getElementById("btn-submit-req");
       const feedback = document.getElementById("form-feedback");
-      
-      const chainSelect = document.getElementById("req-chain-select");
-      let chainName = chainSelect.value;
-      if (chainName === "__OTHER__") {
-        const customChain = document.getElementById("req-custom-chain").value.trim();
-        if (!customChain) {
-          alert("新規チェーン名を入力してください。");
-          return;
-        }
-        chainName = customChain;
-      }
-      
+
+      const chainInput = document.getElementById("req-chain-input");
+      const rawChain = chainInput ? chainInput.value.trim() : "";
+      const matchedChain = resolveExactChain(rawChain);
+      const chainName = matchedChain ? matchedChain.name : rawChain;
+
       const storeName = document.getElementById("req-store-name").value.trim();
       const lat = document.getElementById("req-lat").value.trim();
       const lon = document.getElementById("req-lon").value.trim();
@@ -2850,6 +3393,7 @@
 
       if (!chainName || !storeName) {
         alert("チェーン名と店舗名は必須項目です。");
+        if (!chainName && chainInput) chainInput.focus();
         return;
       }
 
@@ -2886,6 +3430,8 @@
         `;
         feedback.style.display = "block";
         document.getElementById("store-request-form").reset();
+        updateReqChainHintAndClear();
+        closeReqChainDropdown();
         clearReqCoords();
 
         setTimeout(() => {
@@ -2917,6 +3463,11 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        const dropdown = document.getElementById("req-chain-suggestions");
+        if (dropdown && dropdown.classList.contains("open")) {
+          closeReqChainDropdown();
+          return;
+        }
         closeStoreRequestModal();
       }
     });
