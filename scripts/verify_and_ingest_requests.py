@@ -77,16 +77,41 @@ def geocode_gsi(address):
         print(f"Geocoding error for '{address}': {e}", file=sys.stderr)
     return None
 
-# 4. Helper: Find which store file a lat/lon belongs to
+# 4. Helper: Find which store file a lat/lon belongs to (aligned with index.html getRingForCoords)
 def get_target_file(lat, lon):
-    if 34.50 <= lat <= 38.60 and 137.30 <= lon <= 141.25:
-        return "data/stores.json"
-    elif 33.80 <= lat <= 38.60 and 134.50 <= lon <= 141.20:
-        return "data/stores_ring2.json"
-    elif lon < 134.50 and lat > 32.0:
-        return "data/stores_ring3.json"
-    else:
+    if lat >= 41.3:
         return "data/stores_ring4.json"
+    if lat <= 34.5 and lon <= 132.5:
+        return "data/stores_ring4.json"
+    if lat >= 39.25:
+        return "data/stores_ring3.json"
+    if lon <= 134.5 and lat >= 32.5:
+        return "data/stores_ring3.json"
+    if 35.8 <= lat <= 37.2 and 135.8 <= lon <= 137.5:
+        return "data/stores_ring3.json"
+    if 37.7 <= lat < 39.25 and lon >= 139.0:
+        return "data/stores_ring2.json"
+    if 33.4 <= lat <= 36.6 and 134.5 <= lon <= 137.3:
+        return "data/stores_ring2.json"
+    return "data/stores.json"
+
+# 4b. Helper: Detect municipality-only addresses (e.g. "佐賀市", "東京都渋谷区") that geocode to city halls
+_MUNICIPALITY_ONLY_RE = re.compile(
+    r"^(?:〒?\s*\d{3}-?\d{4}\s*)?"
+    r"(?:東京都|北海道|(?:京都|大阪)府|.{2,3}県)?"
+    r"(?:[^\s\d０-９]{1,8}(?:市|区|郡[^\s\d０-９]{1,8}(?:町|村)|町|村))+"
+    r"\s*$"
+)
+
+def is_municipality_only_address(address):
+    if not address:
+        return False
+    cleaned = re.sub(r"[\s　]+", "", address.strip())
+    if not cleaned:
+        return False
+    if re.fullmatch(r"(?:東京都|北海道|(?:京都|大阪)府|.{2,3}県)", cleaned):
+        return True
+    return bool(_MUNICIPALITY_ONLY_RE.fullmatch(cleaned))
 
 # 5. Helper: Read existing stores to check for duplicates
 EXISTING_STORES = [] # list of (cname, lat, lon, name, file)
@@ -143,6 +168,8 @@ def verify_request(req):
         lat, lon = None, None
 
     if (lat is None or lon is None) and raw_addr:
+        if is_municipality_only_address(raw_addr):
+            return "NEEDS_REVIEW", f"要確認: 住所 '{raw_addr}' が都道府県・市区町村名のみのため、番地または位置情報が必要です。", None
         geo = geocode_gsi(raw_addr)
         if geo:
             lat, lon = geo
@@ -160,7 +187,7 @@ def verify_request(req):
     confidence = "HIGH"
     verification_notes = []
 
-    if raw_addr:
+    if raw_addr and not is_municipality_only_address(raw_addr):
         geo = geocode_gsi(raw_addr)
         if geo:
             geo_dist = haversine_meters(lat, lon, geo[0], geo[1])
