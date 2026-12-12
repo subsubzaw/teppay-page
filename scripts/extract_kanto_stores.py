@@ -46,6 +46,7 @@ FALSE_POSITIVE_SUBSTRINGS = {
     "atre": ("Quatre", "quatre"),
     "ペリエ": ("モンペリエ", "Crêperie", "Créperie", "Creperie", "creperie"),
     "PERIE": ("モンペリエ", "Crêperie", "Créperie", "Creperie", "creperie"),
+    "シャトレーゼ": ("YATSUDOKI", "ヤツドキ", "プレミアム", "PREMIUM", "ホテル", "HOTEL", "ゴルフ", "GOLF", "カントリークラブ", "リゾート", "RESORT", "スキー", "ワイナリー", "工場", "ファクトリー", "本社", "物流", "配送", "研修", "ガトーキングダム", "ベルフォーレ", "さかえ屋"),
 }
 
 # Chains where keywords must be more specific to avoid matching generic words
